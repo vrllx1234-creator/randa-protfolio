@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Randa Alfahmi Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F4F6FA',
+            royal: '#2563EB',
+            royalDark: '#1D4ED8',
+            royalSoft: '#EFF6FF',
+            ink: '#0F172A',
+            muted: '#475569',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F4F6FA;
+      color: #0F172A;
+      font-family: 'Inter', 'Cairo', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body[dir="rtl"] {
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+    .view-section {
+      display: none;
+      animation: fadeSlide 0.25s ease-out;
+    }
+    .view-section.active {
+      display: block;
+    }
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body dir="ltr" class="min-h-screen flex flex-col bg-canvas text-ink selection:bg-blue-100 selection:text-royal">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <button onclick="switchView('home')" class="flex items-center gap-2.5 text-start group focus:outline-none">
+        <span class="w-9 h-9 rounded-xl bg-royal text-white font-semibold flex items-center justify-center text-xs tracking-wide shadow-sm group-hover:bg-royalDark transition shrink-0">
+          RA
+        </span>
+        <div>
+          <span id="brandTitle" class="font-semibold text-slate-900 tracking-tight block leading-none text-sm sm:text-base">Randa Alfahmi Portfolio</span>
+          <span id="brandSubtitle" class="text-[11px] text-slate-500 font-medium block mt-0.5">HCI Student | UX Research, UI Design &amp; Database Systems</span>
+        </div>
+      </button>
+
+      <!-- Desktop Nav + Bilingual Switcher -->
+      <div class="hidden sm:flex items-center gap-2.5">
+        <nav class="flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/60">
+          <button data-nav="home" onclick="switchView('home')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition"></button>
+          <button data-nav="projects" onclick="switchView('projects')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition"></button>
+          <button data-nav="about" onclick="switchView('about')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition"></button>
+          <button data-nav="contact" onclick="switchView('contact')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition"></button>
+        </nav>
+
+        <!-- Language Switcher (EN / العربية) -->
+        <div role="group" aria-label="Language Switcher" class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+          <button id="langBtnEn" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition">EN</button>
+          <button id="langBtnAr" onclick="setLanguage('ar')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition">العربية</button>
+        </div>
+      </div>
+
+      <!-- Mobile Right Controls (Language Switcher + Menu Button) -->
+      <div class="flex sm:hidden items-center gap-1.5">
+        <div role="group" aria-label="Language Switcher" class="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200/80">
+          <button id="mobileLangBtnEn" onclick="setLanguage('en')" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition">EN</button>
+          <button id="mobileLangBtnAr" onclick="setLanguage('ar')" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition">العربية</button>
+        </div>
+        <button onclick="toggleMobileMenu()" aria-label="Toggle Menu" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobileMenu" class="hidden sm:hidden bg-white border-b border-slate-200 px-4 py-3 space-y-1">
+      <button data-nav="home" onclick="switchView('home'); toggleMobileMenu()" class="nav-btn block w-full text-start px-3 py-2.5 rounded-xl text-sm font-medium"></button>
+      <button data-nav="projects" onclick="switchView('projects'); toggleMobileMenu()" class="nav-btn block w-full text-start px-3 py-2.5 rounded-xl text-sm font-medium"></button>
+      <button data-nav="about" onclick="switchView('about'); toggleMobileMenu()" class="nav-btn block w-full text-start px-3 py-2.5 rounded-xl text-sm font-medium"></button>
+      <button data-nav="contact" onclick="switchView('contact'); toggleMobileMenu()" class="nav-btn block w-full text-start px-3 py-2.5 rounded-xl text-sm font-medium"></button>
+    </div>
+  </header>
+
+  <!-- Main Single-Page View Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- 1. HOME VIEW -->
+    <section id="view-home" class="view-section active space-y-8">
+      <div class="bg-white rounded-3xl p-7 sm:p-11 border border-slate-200/80 shadow-sm">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-royalSoft text-royal text-xs font-semibold mb-5">
+          <span class="w-2 h-2 rounded-full bg-royal"></span>
+          <span id="heroBadge"></span>
+        </div>
+        <h1 id="heroHeadline" class="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-[1.2] max-w-3xl"></h1>
+        <p id="heroDescription" class="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl leading-relaxed"></p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <button id="heroPrimaryCta" onclick="switchView('projects')" class="px-6 py-3 rounded-xl bg-royal hover:bg-royalDark text-white font-medium text-sm shadow-sm transition"></button>
+          <button id="heroSecondaryCta" onclick="switchView('about')" class="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 font-medium text-sm transition"></button>
+        </div>
+      </div>
+
+      <!-- Featured Highlights -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 id="featuredHeading" class="text-lg font-semibold text-slate-900"></h2>
+          <button id="viewAllLink" onclick="switchView('projects')" class="text-sm font-medium text-royal hover:text-royalDark transition"></button>
+        </div>
+        <div id="featuredGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- 2. PROJECTS VIEW -->
+    <section id="view-projects" class="view-section space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 id="projectsHeading" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight"></h1>
+          <p id="projectsSubheading" class="text-sm sm:text-base text-slate-600 mt-1"></p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterProjects('all')" data-filter="all" id="filterAll" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition"></button>
+          <button onclick="filterProjects('hci')" data-filter="hci" id="filterHci" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition"></button>
+          <button onclick="filterProjects('engineering')" data-filter="engineering" id="filterEng" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition"></button>
+        </div>
+      </div>
+
+      <!-- Projects Grid -->
+      <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- 3. ABOUT VIEW -->
+    <section id="view-about" class="view-section space-y-6">
+      <div class="bg-white rounded-3xl p-7 sm:p-10 border border-slate-200/80 shadow-sm space-y-6">
+        <div>
+          <span id="aboutEyebrow" class="text-xs font-semibold uppercase tracking-wider text-royal"></span>
+          <h1 id="aboutHeading" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mt-1"></h1>
+        </div>
+        <p id="aboutBio" class="text-slate-600 leading-relaxed text-sm sm:text-base"></p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div class="p-5 rounded-2xl bg-canvas border border-slate-200/70">
+            <h3 id="skillsHciTitle" class="font-semibold text-slate-900 text-sm mb-3"></h3>
+            <div id="skillsHciList" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-canvas border border-slate-200/70">
+            <h3 id="skillsEngTitle" class="font-semibold text-slate-900 text-sm mb-3"></h3>
+            <div id="skillsEngList" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CONTACT VIEW -->
+    <section id="view-contact" class="view-section">
+      <div class="max-w-2xl mx-auto bg-white rounded-3xl p-7 sm:p-10 border border-slate-200/80 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div>
+            <span id="contactEyebrow" class="text-xs font-semibold uppercase tracking-wider text-royal"></span>
+            <h1 id="contactHeading" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mt-1"></h1>
+            <p id="contactSubheading" class="text-sm text-slate-600 mt-2"></p>
+          </div>
+          <a id="directEmailLink" href="mailto:vrllx1234@gmail.com"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-royalSoft text-royal hover:bg-blue-100 text-xs font-semibold transition shrink-0">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span id="directEmailLabel"></span>
+          </a>
+        </div>
+
+        <form id="contactForm" onsubmit="handleContactSubmit(event)" class="space-y-4">
+          <div>
+            <label for="contactName" id="labelName" class="block text-xs font-semibold text-slate-700 mb-1.5"></label>
+            <input id="contactName" name="name" type="text" required
+              class="w-full px-4 py-2.5 rounded-xl bg-canvas border border-slate-200 text-sm focus:outline-none focus:border-royal focus:bg-white transition" />
+          </div>
+          <div>
+            <label for="contactEmail" id="labelEmail" class="block text-xs font-semibold text-slate-700 mb-1.5"></label>
+            <input id="contactEmail" name="email" type="email" required
+              class="w-full px-4 py-2.5 rounded-xl bg-canvas border border-slate-200 text-sm focus:outline-none focus:border-royal focus:bg-white transition" />
+          </div>
+          <div>
+            <label for="contactMessage" id="labelMessage" class="block text-xs font-semibold text-slate-700 mb-1.5"></label>
+            <textarea id="contactMessage" name="message" rows="4" required
+              class="w-full px-4 py-2.5 rounded-xl bg-canvas border border-slate-200 text-sm focus:outline-none focus:border-royal focus:bg-white transition"></textarea>
+          </div>
+          <button type="submit" id="submitContactBtn" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-royal hover:bg-royalDark disabled:opacity-60 disabled:cursor-not-allowed text-white font-medium text-sm shadow-sm transition"></button>
+        </form>
+
+        <!-- Direct Mailto Fallback & Copy Helper -->
+        <div id="contactFallbackBox" class="hidden p-4 rounded-2xl bg-canvas border border-slate-200 space-y-3 text-sm">
+          <p id="fallbackExplanation" class="text-slate-700 font-medium"></p>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a id="fallbackMailtoBtn" href="mailto:vrllx1234@gmail.com"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-royal hover:bg-royalDark text-white text-xs font-semibold transition">
+              <span id="fallbackMailtoLabel"></span>
+            </a>
+            <button type="button" id="copyEmailBtn" onclick="copyRecipientEmail()"
+              class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-semibold transition">
+              <span id="copyEmailLabel"></span>
+            </button>
+          </div>
+          <p id="copyFeedback" class="hidden text-xs font-semibold text-emerald-700"></p>
+        </div>
+
+        <!-- Status Feedback Box (Success / Sending / Error, bilingual, no alert()) -->
+        <div id="contactFeedback" role="status" aria-live="polite" class="hidden p-4 rounded-2xl text-sm font-medium"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Case Study Modal -->
+  <div id="caseModal" onclick="closeModalOnBackdrop(event)" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 shadow-xl border border-slate-200 space-y-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="modalCategory" class="inline-block px-3 py-1 rounded-full bg-royalSoft text-royal text-xs font-semibold mb-2"></span>
+          <h2 id="modalTitle" class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug"></h2>
+        </div>
+        <button onclick="closeModal()" aria-label="Close Case Study" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="modalTags" class="flex flex-wrap gap-1.5"></div>
+
+      <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+        <div class="p-4 rounded-2xl bg-canvas border border-slate-200/70">
+          <h3 id="modalOverviewLabel" class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-1.5"></h3>
+          <p id="modalDetails"></p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-royalSoft/60 border border-blue-100">
+          <h3 id="modalRoleLabel" class="text-xs font-bold uppercase tracking-wider text-royal mb-1.5"></h3>
+          <p id="modalRole" class="text-slate-800"></p>
+        </div>
+      </div>
+
+      <div id="modalLinkWrapper" class="hidden pt-1">
+        <a id="modalLink" href="#" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-royal hover:bg-royalDark text-white text-xs font-semibold transition">
+          <span id="modalLinkText"></span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 3h7v7m0-7L10 14M5 7v12h12" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200/80 bg-white mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span id="footerCopyright"></span>
+      <span id="footerTagline"></span>
+    </div>
+  </footer>
+
+  <script>
+    // Bilingual UI Dictionary (English & Arabic)
+    const UI_TEXT = {
+      en: {
+        pageTitle: 'Randa Alfahmi Portfolio',
+        brandTitle: 'Randa Alfahmi Portfolio',
+        brandSubtitle: 'HCI Student | UX Research, UI Design & Database Systems',
+        nav: {
+          home: 'Home',
+          projects: 'Projects',
+          about: 'About',
+          contact: 'Contact'
+        },
+        heroBadge: 'Randa Alfahmi Portfolio • HCI Student • Umm Al-Qura University',
+        heroHeadline: 'Designing human-centered interfaces backed by solid software & data engineering.',
+        heroDescription: 'Hi, I’m <span class="font-semibold text-slate-900">Randa Alfahmi</span>, an HCI student at <span class="font-medium text-slate-800">Umm Al-Qura University</span> focusing on UX research, UI design, database systems, and software engineering to create intuitive, reliable digital solutions.',
+        heroPrimaryCta: 'Explore All 7 Projects',
+        heroSecondaryCta: 'About & Skills',
+        featuredHeading: 'Featured Work',
+        viewAllLink: 'View all 7 projects →',
+        projectsHeading: 'Selected Projects',
+        projectsSubheading: '7 academic & applied projects across UI/UX Design, Human Factors, Databases, and Software Engineering.',
+        filters: {
+          all: 'All (7)',
+          hci: 'UI/UX & HCI (4)',
+          engineering: 'Software & Data (3)'
+        },
+        caseStudyCta: 'Case Study',
+        liveLinkBadge: 'Live Link',
+        aboutEyebrow: 'Background',
+        aboutHeading: 'About Randa Alfahmi',
+        aboutBio: 'As an HCI student at Umm Al-Qura University, I bridge human-centered design with structured software and database engineering. Whether conducting user interviews and heuristic evaluations for healthcare portals and smart appliances, designing multi-page responsive web interfaces in Figma and HTML/CSS, or modeling UML architectures and relational MySQL schemas, my goal is to build systems that are intuitive, accessible, and dependable.',
+        skillsHciTitle: 'UI/UX & Human Factors',
+        skillsHci: [
+          'Figma & Design Systems',
+          'HTML5 & CSS3',
+          'Heuristic Evaluation',
+          'Human Factors (Fitts & Hick)',
+          'User Research & Surveys',
+          'Design Thinking'
+        ],
+        skillsEngTitle: 'Software Engineering & Data',
+        skillsEng: [
+          'UML & System Analysis',
+          'Requirements & QA Testing',
+          'MySQL & Relational Schemas',
+          'ER Modeling',
+          'Python Programming'
+        ],
+        contactEyebrow: 'Get in Touch',
+        contactHeading: 'Contact Me',
+        contactSubheading: 'Interested in collaborating on UI/UX research, frontend interfaces, or software systems? Send a message below to vrllx1234@gmail.com.',
+        directEmailLabel: 'Email: vrllx1234@gmail.com',
+        labelName: 'Your Name',
+        placeholderName: 'Enter your name',
+        labelEmail: 'Email Address',
+        placeholderEmail: 'you@example.com',
+        labelMessage: 'Message',
+        placeholderMessage: 'Write your message...',
+        submitContactBtn: 'Send Message',
+        sendingContactBtn: 'Sending...',
+        contactSending: 'Sending your message to vrllx1234@gmail.com...',
+        contactSuccess: (name) => `Thank you, ${name}! Your message has been sent to vrllx1234@gmail.com. (If this is your first submission, check vrllx1234@gmail.com for FormSubmit's activation email.)`,
+        contactError: 'Automatic sending was blocked or failed in this environment. You can send your pre-filled message directly via your email app below.',
+        fallbackExplanation: 'Use one of the direct options below to send your message to vrllx1234@gmail.com:',
+        fallbackMailtoLabel: 'Open Email App with Message',
+        copyEmailLabel: 'Copy vrllx1234@gmail.com',
+        copiedEmailText: 'Copied vrllx1234@gmail.com to clipboard.',
+        modalOverviewLabel: 'Project Overview & Solution',
+        modalRoleLabel: 'My Role & Contributions',
+        footerCopyright: '© 2026 Randa Alfahmi Portfolio',
+        footerTagline: 'HCI Student | UX Research, UI Design & Database Systems'
+      },
+      ar: {
+        pageTitle: 'معرض أعمال رندا الفهمي | Randa Alfahmi Portfolio',
+        brandTitle: 'معرض أعمال رندا الفهمي',
+        brandSubtitle: 'طالبة تفاعل الإنسان مع الحاسب | أبحاث UX وتصميم UI وقواعد البيانات',
+        nav: {
+          home: 'الرئيسية',
+          projects: 'المشاريع',
+          about: 'نبذة عني',
+          contact: 'تواصل معي'
+        },
+        heroBadge: 'معرض أعمال رندا الفهمي • طالبة تفاعل الإنسان مع الحاسب • جامعة أم القرى',
+        heroHeadline: 'تصميم واجهات تركز على الإنسان مدعومة بهندسة البرمجيات وقواعد البيانات.',
+        heroDescription: 'أهلاً بك، أنا <span class="font-semibold text-slate-900">رندا الفهمي</span>، طالبة تفاعل الإنسان مع الحاسب في <span class="font-medium text-slate-800">جامعة أم القرى</span>، وأركز على أبحاث UX وتصميم UI وقواعد البيانات وهندسة البرمجيات لبناء حلول رقمية واضحة وموثوقة.',
+        heroPrimaryCta: 'استعراض المشاريع الـ 7',
+        heroSecondaryCta: 'نبذة والمهارات',
+        featuredHeading: 'أبرز المشاريع',
+        viewAllLink: '← عرض جميع المشاريع (7)',
+        projectsHeading: 'المشاريع المختارة',
+        projectsSubheading: '7 مشاريع أكاديمية وتطبيقية في تصميم واجهات وتجربة المستخدم، العوامل البشرية، قواعد البيانات، وهندسة البرمجيات.',
+        filters: {
+          all: 'الكل (7)',
+          hci: 'تصميم وتفاعل الإنسان (4)',
+          engineering: 'برمجيات وبيانات (3)'
+        },
+        caseStudyCta: 'دراسة الحالة',
+        liveLinkBadge: 'رابط مباشر',
+        aboutEyebrow: 'الخلفية الأكاديمية',
+        aboutHeading: 'عن رندا الفهمي',
+        aboutBio: 'بصفتي طالبة تفاعل الإنسان مع الحاسب في جامعة أم القرى، أربط بين التصميم المتمحور حول الإنسان وهندسة البرمجيات وقواعد البيانات المنظمة. سواء في إجراء المقابلات والتقييم الإرشادي للبوابات الصحية والأجهزة الذكية، أو تصميم واجهات ويب متجاوبة متعددة الصفحات عبر Figma وHTML/CSS، أو نمذجة مخططات UML وقواعد بيانات MySQL، أهدف إلى بناء أنظمة سهلة الاستخدام ويمكن الاعتماد عليها.',
+        skillsHciTitle: 'تجربة المستخدم والعوامل البشرية',
+        skillsHci: [
+          'Figma وأنظمة التصميم',
+          'HTML5 و CSS3',
+          'التقييم الإرشادي (Heuristic Evaluation)',
+          'العوامل البشرية (قانون فيتس وهيك)',
+          'أبحاث المستخدم والاستبيانات',
+          'التفكير التصميمي (Design Thinking)'
+        ],
+        skillsEngTitle: 'هندسة البرمجيات والبيانات',
+        skillsEng: [
+          'مخططات UML وتحليل الأنظمة',
+          'المتطلبات واختبار الجودة (QA)',
+          'MySQL والمخططات العلائقية',
+          'نمذجة الكيانات والربط (ER)',
+          'برمجة بايثون (Python)'
+        ],
+        contactEyebrow: 'تواصل مباشر',
+        contactHeading: 'تواصل معي',
+        contactSubheading: 'هل ترغب في التعاون في أبحاث تجربة المستخدم، تصميم الواجهات، أو الأنظمة البرمجية؟ أرسل رسالتك هنا إلى vrllx1234@gmail.com.',
+        directEmailLabel: 'البريد: vrllx1234@gmail.com',
+        labelName: 'الاسم الكامل',
+        placeholderName: 'اكتب اسمك هنا',
+        labelEmail: 'البريد الإلكتروني',
+        placeholderEmail: 'name@example.com',
+        labelMessage: 'الرسالة',
+        placeholderMessage: 'اكتب رسالتك هنا...',
+        submitContactBtn: 'إرسال الرسالة',
+        sendingContactBtn: 'جاري الإرسال...',
+        contactSending: 'جاري إرسال رسالتك إلى vrllx1234@gmail.com...',
+        contactSuccess: (name) => `شكراً لك يا ${name}! تم إرسال رسالتك إلى vrllx1234@gmail.com. (إذا كانت هذه أول رسالة عبر النموذج، تحققي من بريد vrllx1234@gmail.com لتفعيل FormSubmit.)`,
+        contactError: 'تعذر الإرسال التلقائي هنا (قد يكون بسبب بيئة المعاينة أو الشبكة). يمكنك إرسال رسالتك الجاهزة مباشرة عبر تطبيق البريد بالأسفل.',
+        fallbackExplanation: 'استخدم أحد الخيارين المباشرين لإرسال رسالتك إلى vrllx1234@gmail.com:',
+        fallbackMailtoLabel: 'فتح تطبيق البريد بالرسالة الجاهزة',
+        copyEmailLabel: 'نسخ البريد vrllx1234@gmail.com',
+        copiedEmailText: 'تم نسخ البريد vrllx1234@gmail.com بنجاح.',
+        modalOverviewLabel: 'نظرة عامة على المشروع والحل',
+        modalRoleLabel: 'دوري ومساهماتي في المشروع',
+        footerCopyright: '© 2026 معرض أعمال رندا الفهمي',
+        footerTagline: 'طالبة تفاعل الإنسان مع الحاسب | أبحاث UX وتصميم UI وقواعد البيانات'
+      }
+    };
+
+    // Authentic 7 User Projects Only (Bilingual EN + AR)
+    const PROJECTS = [
+      {
+        id: 'rafeeq',
+        group: 'hci',
+        featured: true,
+        link: 'https://www.figma.com/design/eKnePQFbFr8qLtyGgOoxTc',
+        en: {
+          title: 'Rafeeq: A Neighborhood Driver Service Website',
+          category: 'UI/UX & HCI',
+          tools: ['Figma', 'HTML5', 'CSS3', 'UI/UX Principles'],
+          summary: 'Designed a 9-page neighborhood driver-rental website in Figma (with a full style guide and reusable components) and implemented it using semantic HTML5 and a single external CSS3 stylesheet.',
+          role: 'Designed & coded Find a Driver and Driver Profile pages, Driver Card component, comparison tables, and Figma Design documentation.',
+          details: 'Solves the problem of car owners who temporarily cannot drive by matching them with verified neighborhood drivers who drive the customer’s own car. Applied 8 UI/UX principles including live CSS-only form validation feedback (:invalid, :valid, :placeholder-shown), consistent navigation, and responsive layouts across 9 complete pages.',
+          linkText: 'View Figma Design File'
+        },
+        ar: {
+          title: 'رفيق: موقع خدمة سائقين من نفس الحي',
+          category: 'تصميم وتفاعل الإنسان',
+          tools: ['Figma', 'HTML5', 'CSS3', 'مبادئ UI/UX'],
+          summary: 'تصميم موقع من 9 صفحات لخدمة استئجار سائقين موثوقين من الحي في Figma مع دليل أسلوب ومكونات قابلة لإعادة الاستخدام، وتنفيذه بـ HTML5 وملف CSS3 خارجي موحد.',
+          role: 'صممت ونفذت صفحتي البحث عن سائق وملف السائق، وبطاقة السائق، وجداول المقارنة، وتوثيق تصميم Figma.',
+          details: 'يعالج تحدي أصحاب السيارات الذين لا يستطيعون القيادة مؤقتاً عبر ربطهم بسائقين موثوقين من الحي يقودون سيارة العميل نفسها. تم تطبيق 8 مبادئ لتجربة المستخدم تشمل التحقق الفوري للنماذج عبر CSS فقط وتناسق التنقل والتجاوب عبر 9 صفحات.',
+          linkText: 'فتح ملف التصميم في Figma'
+        }
+      },
+      {
+        id: 'sfh-redesign',
+        group: 'hci',
+        featured: true,
+        link: '',
+        en: {
+          title: 'A Human-Centered Redesign of Security Forces Hospital (SFH) Digital Interface',
+          category: 'UI/UX & HCI',
+          tools: ['Human Factors', 'Heuristic Evaluation', "Fitts's Law", 'Wireframing'],
+          summary: 'Conducted a comprehensive human factors and usability evaluation of the Security Forces Hospital (SFH) patient portal and redesigned core healthcare workflows to reduce cognitive load and prevent errors.',
+          role: 'Defined Redesign Goals, Human Factors Justifications, and designed Screen 4: Lab Results Viewer wireframe alongside Before/After evaluation.',
+          details: 'Addressed usability issues such as cluttered navigation, low contrast, small click targets, and lack of confirmation dialogues. Redesigned the patient portal with larger 44x44px tap targets, clear visual hierarchy, high-contrast typography, and simplified task flows for appointments, refills, and lab results.',
+          linkText: ''
+        },
+        ar: {
+          title: 'إعادة تصميم متمحورة حول الإنسان لواجهة مستشفى قوى الأمن الرقمية',
+          category: 'تصميم وتفاعل الإنسان',
+          tools: ['العوامل البشرية', 'التقييم الإرشادي', 'قانون فيتس', 'النماذج الأولية'],
+          summary: 'إجراء تقييم شامل للعوامل البشرية وقابلية الاستخدام لبوابة مرضى مستشفى قوى الأمن وإعادة تصميم المسارات الصحية الأساسية لتقليل العبء الذهني ومنع الأخطاء.',
+          role: 'حددت أهداف إعادة التصميم ومبررات العوامل البشرية، وصممت مخطط شاشة عرض نتائج المختبر مع مقارنة قبل وبعد التحسين.',
+          details: 'تمت معالجة مشكلات ازدحام التنقل وتدني التباين وصغر مساحات النقر وغياب رسائل التأكيد عبر اعتماد مساحات لمس واضحة (44×44 بكسل)، وتسلسل بصري أوضح، وتباين عالٍ، وتبسيط إجراءات المواعيد وصرف الأدوية والنتائج المخبرية.',
+          linkText: ''
+        }
+      },
+      {
+        id: 'smart-fridge',
+        group: 'hci',
+        featured: true,
+        link: 'https://www.canva.com/design/DAG1_EVSMIM/ZVTftGB141Qm6EeRR-dqsw/view?mode=prototype',
+        en: {
+          title: 'Smart Refrigerator Application – Design Prototype',
+          category: 'UI/UX & HCI',
+          tools: ['HCI Prototyping', 'User Interviews', 'Survey Analysis', 'Canva'],
+          summary: 'Designed an interactive Smart Fridge mobile application prototype that tracks food inventory, adjusts zone temperatures, suggests recipes, and secures medications with fingerprint access and expiry alerts.',
+          role: 'Co-designed interactive smart fridge prototype featuring inventory alerts, zonal temperature control, recipe recommendations, and fingerprint-locked medication tracking.',
+          details: 'Backed by semi-structured interviews and a 36-participant survey, this prototype addresses insulin temperature fluctuations, small expiry-date print, and missed doses via a dedicated fingerprint-locked medicine compartment, barcode scanner, smart low-stock/expiry alerts, and per-shelf temperature controls.',
+          linkText: 'Launch Interactive Prototype'
+        },
+        ar: {
+          title: 'تطبيق الثلاجة الذكية — نموذج تفاعلي',
+          category: 'تصميم وتفاعل الإنسان',
+          tools: ['النماذج التفاعلية HCI', 'مقابلات المستخدمين', 'تحليل الاستبيانات', 'Canva'],
+          summary: 'تصميم نموذج تفاعلي لتطبيق الثلاجة الذكية لمتابعة المخزون الغذائي وضبط حرارة الأقسام واقتراح الوصفات وتأمين الأدوية بالبصمة مع تنبيهات الصلاحية.',
+          role: 'شاركت في تصميم النموذج التفاعلي للثلاجة الذكية متضمناً تنبيهات المخزون، التحكم الحراري بالأقسام، اقتراح الوصفات، وتتبع الأدوية بالبصمة.',
+          details: 'استند التصميم إلى مقابلات شبه منظمة واستبيان لـ 36 مشاركاً لمعالجة تذبذب حرارة الأنسولين وصغر خط تاريخ الانتهاء ونسيان الجرعات عبر حجرة دوائية مقفلة بالبصمة، ومسح الباركود، وتنبيهات انتهاء الصلاحية، وضبط حرارة كل رف.',
+          linkText: 'تشغيل النموذج التفاعلي'
+        }
+      },
+      {
+        id: 'sms-database',
+        group: 'engineering',
+        featured: false,
+        link: '',
+        en: {
+          title: 'School Management System (SMS) Database',
+          category: 'Software & Data',
+          tools: ['MySQL', 'ER Modeling', 'Relational Schema', 'SQL Queries & Views'],
+          summary: 'Designed and implemented a relational MySQL database (SchoolManagementSystem) managing administrators, teachers, students, courses, and enrollments with constraints, analytical queries, and reporting views.',
+          role: 'Identified entities, attributes, and primary keys; implemented Teacher table, Basic SELECT queries, and JOIN queries.',
+          details: 'Translated conceptual ER diagrams into a normalized 5-table relational schema (Admin, Teacher, Student, Course, Enrollment) with composite keys, grade check constraints (0–100), aggregate functions (COUNT, AVG), subqueries, and the Student_Performance_Report view.',
+          linkText: ''
+        },
+        ar: {
+          title: 'قاعدة بيانات نظام إدارة المدرسة (SMS)',
+          category: 'برمجيات وبيانات',
+          tools: ['MySQL', 'نمذجة ER', 'المخطط العلائقي', 'استعلامات SQL و Views'],
+          summary: 'تصميم وتنفيذ قاعدة بيانات علائقية في MySQL لإدارة المشرفين والمعلمين والطلاب والمقررات والتسجيل مع قيود التحقق والاستعلامات التحليلية وعروض التقارير.',
+          role: 'حددت الكيانات والخصائص والمفاتيح الأساسية، ونفذت جدول المعلمين واستعلامات SELECT الأساسية واستعلامات الربط JOIN.',
+          details: 'تحويل مخطط ER المفاهيمي إلى مخطط علائقي من 5 جداول (Admin, Teacher, Student, Course, Enrollment) مع مفاتيح مركبة، وقيود الدرجات (0–100)، والدوال التجميعية، والاستعلامات الفرعية، وعرض تقرير الأداء Student_Performance_Report.',
+          linkText: ''
+        }
+      },
+      {
+        id: 'emergency-tracking',
+        group: 'engineering',
+        featured: false,
+        link: '',
+        en: {
+          title: 'Emergency Response Tracking Gap',
+          category: 'Software & Data',
+          tools: ['Software Engineering', 'UML Diagrams', 'Requirements Analysis', 'QA Testing'],
+          summary: 'Engineered the full software lifecycle documentation for a real-time emergency response platform bridging citizens, dispatchers, and first responders with live GPS tracking and optimal routing.',
+          role: 'Authored Functional & Non-Functional Requirements, User Personas, Use Case, Class & Sequence UML Diagrams, and Bug Reports.',
+          details: 'Eliminates delays caused by inaccurate verbal location reporting via one-tap SOS GPS sharing, a 3-tier client-server architecture, 3-second GPS refresh intervals, AES-256 encryption, offline SMS fallback, and structured test cases (TC01, TC02, Bug B01).',
+          linkText: ''
+        },
+        ar: {
+          title: 'سد فجوة تتبع الاستجابة للطوارئ',
+          category: 'برمجيات وبيانات',
+          tools: ['هندسة البرمجيات', 'مخططات UML', 'تحليل المتطلبات', 'اختبار الجودة QA'],
+          summary: 'إعداد التوثيق الهندسي الكامل لدورة حياة منصة استجابة فورية للطوارئ تربط المواطنين والمرسلين وفرق الاستجابة عبر تتبع GPS المباشر والمسارات المثلى.',
+          role: 'كتبت المتطلبات الوظيفية وغير الوظيفية، وشخصيات المستخدمين، ومخططات UML (حالات الاستخدام، الفئات، التتابع)، وتقارير الأخطاء.',
+          details: 'يقلص تأخير البلاغات الناتج عن وصف الموقع شفهياً عبر مشاركة GPS بزر استغاثة سريع، ومعمارية ثلاثية الطبقات، وتحديث الموقع كل 3 ثوانٍ، وتشفير AES-256، والبديل عبر الرسائل النصية عند انقطاع الشبكة، مع حالات اختبار وتقارير أخطاء.',
+          linkText: ''
+        }
+      },
+      {
+        id: 'masark-hajj',
+        group: 'hci',
+        featured: false,
+        link: '',
+        en: {
+          title: 'Masark in Hajj — Design Thinking Project',
+          category: 'UI/UX & HCI',
+          tools: ['Design Thinking', 'Case Study', 'Survey Data Analysis', 'Route UX'],
+          summary: 'Applied Design Thinking methodology to tackle severe road and pedestrian congestion during the Hajj season in Makkah by proposing a smart crowd-aware routing concept (Masark in Hajj).',
+          role: 'Analyzed Hajj crowd/traffic survey data from Makkah residents, pilgrims, and operational staff to design alternative route guidance interfaces.',
+          details: 'Survey findings (36 respondents) revealed that 42% experienced 30–60 minutes of extra delay and 36% experienced 1–2 hours, with routes to Arafat (40%) and transit hubs being major bottlenecks. Designed a routing interface that alerts users to bus congestion and suggests faster alternative paths to destinations like Al-Masjid Al-Haram.',
+          linkText: ''
+        },
+        ar: {
+          title: 'مسارك في الحج — مشروع التفكير التصميمي',
+          category: 'تصميم وتفاعل الإنسان',
+          tools: ['التفكير التصميمي', 'دراسة حالة', 'تحليل بيانات الاستبيان', 'تجربة المسارات'],
+          summary: 'تطبيق منهجية التفكير التصميمي لمعالجة الازدحام المروري وحركة المشاة في موسم الحج بمكة المكرمة عبر اقتراح مفهوم توجيه ذكي يراعي كثافة الحشود (مسارك في الحج).',
+          role: 'حللت بيانات استبيان الحشود والمرور لسكان مكة والحجاج والعاملين الميدانيين لتصميم واجهات إرشاد بديلة للمسارات.',
+          details: 'أظهرت نتائج الاستبيان (36 مشاركاً) أن 42% واجهوا تأخيراً إضافياً من 30 إلى 60 دقيقة و36% من ساعة إلى ساعتين مع تركز الاختناقات نحو عرفات (40%) ومحاور النقل، فتم تصميم واجهة تنبه لازدحام الحافلات وتقترح مسارات أسرع مثل التوجه للمسجد الحرام.',
+          linkText: ''
+        }
+      },
+      {
+        id: 'python-atm',
+        group: 'engineering',
+        featured: false,
+        link: '',
+        en: {
+          title: 'Python ATM System',
+          category: 'Software & Data',
+          tools: ['Python', 'CLI Application', 'Data Structures', 'Input Validation'],
+          summary: 'Built a console-based ATM banking application in Python supporting secure PIN authentication, withdrawals, deposits, balance inquiries, and itemized transaction history tracking.',
+          role: 'Built a multi-user PIN-authenticated banking simulator supporting withdrawals, deposits, balance checks, and transaction history logging.',
+          details: 'Implements dictionary-based user accounts with PIN verification, modular functions (withdraw, deposit, check_balance, show_history), and edge-case handling for invalid PINs, overdraft attempts, and negative deposit values.',
+          linkText: ''
+        },
+        ar: {
+          title: 'نظام الصراف الآلي بلغة بايثون (Python ATM System)',
+          category: 'برمجيات وبيانات',
+          tools: ['Python', 'تطبيق طرفية CLI', 'هياكل البيانات', 'التحقق من المدخلات'],
+          summary: 'بناء تطبيق صراف آلي عبر سطر الأوامر بلغة بايثون يدعم التحقق برقم PIN، والسحب، والإيداع، والاستعلام عن الرصيد، وتتبع سجل العمليات التفصيلي.',
+          role: 'طورت محاكياً مصرفياً متعدد المستخدمين بالتحقق عبر PIN يدعم السحب والإيداع وفحص الرصيد وتسجيل سجل المعاملات.',
+          details: 'يعتمد على حسابات مستخدمين قائمة على القواميس مع التحقق من الرقم السري، ودوال منظمة (السحب، الإيداع، الرصيد، السجل)، ومعالجة الحالات الحدية مثل الرمز الخاطئ أو تجاوز الرصيد أو القيم السالبة.',
+          linkText: ''
+        }
+      }
+    ];
+
+    let currentLang = 'en';
+    let activeFilter = 'all';
+
+    // Apply Bilingual UI Text & Direction (LTR / RTL)
+    function applyLanguageUI() {
+      const t = UI_TEXT[currentLang];
+      const isAr = currentLang === 'ar';
+
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+      document.body.setAttribute('dir', isAr ? 'rtl' : 'ltr');
+      document.title = t.pageTitle;
+
+      // Brand & Nav
+      document.getElementById('brandTitle').textContent = t.brandTitle;
+      document.getElementById('brandSubtitle').textContent = t.brandSubtitle;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const key = btn.getAttribute('data-nav');
+        if (t.nav[key]) btn.textContent = t.nav[key];
+      });
+
+      // Language Switcher Active Styling
+      const activeClass = 'bg-royal text-white shadow-2xs';
+      const inactiveClass = 'text-slate-600 hover:text-slate-900';
+
+      [document.getElementById('langBtnEn'), document.getElementById('mobileLangBtnEn')].forEach(btn => {
+        if (btn) btn.className = `${btn.id.includes('mobile') ? 'px-2 py-1 text-[11px]' : 'px-2.5 py-1 text-xs'} rounded-lg font-semibold transition ${currentLang === 'en' ? activeClass : inactiveClass}`;
+      });
+      [document.getElementById('langBtnAr'), document.getElementById('mobileLangBtnAr')].forEach(btn => {
+        if (btn) btn.className = `${btn.id.includes('mobile') ? 'px-2 py-1 text-[11px]' : 'px-2.5 py-1 text-xs'} rounded-lg font-semibold transition ${currentLang === 'ar' ? activeClass : inactiveClass}`;
+      });
+
+      // Hero Section
+      document.getElementById('heroBadge').textContent = t.heroBadge;
+      document.getElementById('heroHeadline').textContent = t.heroHeadline;
+      document.getElementById('heroDescription').innerHTML = t.heroDescription;
+      document.getElementById('heroPrimaryCta').textContent = t.heroPrimaryCta;
+      document.getElementById('heroSecondaryCta').textContent = t.heroSecondaryCta;
+      document.getElementById('featuredHeading').textContent = t.featuredHeading;
+      document.getElementById('viewAllLink').textContent = t.viewAllLink;
+
+      // Projects Header & Filters
+      document.getElementById('projectsHeading').textContent = t.projectsHeading;
+      document.getElementById('projectsSubheading').textContent = t.projectsSubheading;
+      document.getElementById('filterAll').textContent = t.filters.all;
+      document.getElementById('filterHci').textContent = t.filters.hci;
+      document.getElementById('filterEng').textContent = t.filters.engineering;
+
+      // About Section
+      document.getElementById('aboutEyebrow').textContent = t.aboutEyebrow;
+      document.getElementById('aboutHeading').textContent = t.aboutHeading;
+      document.getElementById('aboutBio').textContent = t.aboutBio;
+      document.getElementById('skillsHciTitle').textContent = t.skillsHciTitle;
+      document.getElementById('skillsEngTitle').textContent = t.skillsEngTitle;
+
+      document.getElementById('skillsHciList').innerHTML = t.skillsHci
+        .map(skill => `<span class="px-3 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700">${skill}</span>`)
+        .join('');
+
+      document.getElementById('skillsEngList').innerHTML = t.skillsEng
+        .map(skill => `<span class="px-3 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700">${skill}</span>`)
+        .join('');
+
+      // Contact Section
+      document.getElementById('contactEyebrow').textContent = t.contactEyebrow;
+      document.getElementById('contactHeading').textContent = t.contactHeading;
+      document.getElementById('contactSubheading').textContent = t.contactSubheading;
+      document.getElementById('directEmailLabel').textContent = t.directEmailLabel;
+      document.getElementById('fallbackExplanation').textContent = t.fallbackExplanation;
+      document.getElementById('fallbackMailtoLabel').textContent = t.fallbackMailtoLabel;
+      document.getElementById('copyEmailLabel').textContent = t.copyEmailLabel;
+      document.getElementById('labelName').textContent = t.labelName;
+      document.getElementById('contactName').placeholder = t.placeholderName;
+      document.getElementById('labelEmail').textContent = t.labelEmail;
+      document.getElementById('contactEmail').placeholder = t.placeholderEmail;
+      document.getElementById('labelMessage').textContent = t.labelMessage;
+      document.getElementById('contactMessage').placeholder = t.placeholderMessage;
+      const submitBtn = document.getElementById('submitContactBtn');
+      if (!submitBtn.disabled) {
+        submitBtn.textContent = t.submitContactBtn;
+      }
+
+      // Modal Labels
+      document.getElementById('modalOverviewLabel').textContent = t.modalOverviewLabel;
+      document.getElementById('modalRoleLabel').textContent = t.modalRoleLabel;
+
+      // Footer
+      document.getElementById('footerCopyright').textContent = t.footerCopyright;
+      document.getElementById('footerTagline').textContent = t.footerTagline;
+    }
+
+    function setLanguage(lang) {
+      if (lang !== 'en' && lang !== 'ar') return;
+      currentLang = lang;
+      applyLanguageUI();
+      renderProjects();
+    }
+
+    // Render Card HTML in Active Language
+    function createProjectCard(project) {
+      const content = project[currentLang];
+      const t = UI_TEXT[currentLang];
+      const arrow = currentLang === 'ar' ? '←' : '→';
+
+      const tagsHtml = content.tools
+        .map(tag => `<span class="px-2.5 py-1 rounded-lg bg-canvas border border-slate-200/80 text-[11px] font-medium text-slate-600">${tag}</span>`)
+        .join('');
+
+      return `
+        <article class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-blue-200 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full bg-royalSoft text-royal text-xs font-semibold">${content.category}</span>
+              ${project.link ? `<span class="text-[11px] font-medium text-slate-400">${t.liveLinkBadge}</span>` : ''}
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 leading-snug">${content.title}</h3>
+            <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">${content.summary}</p>
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              ${tagsHtml}
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+            <button onclick="openModal('${project.id}')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-royal hover:text-royalDark transition">
+              <span>${t.caseStudyCta}</span>
+              <span aria-hidden="true">${arrow}</span>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    // Render Featured & Filtered Grids
+    function renderProjects() {
+      const featuredGrid = document.getElementById('featuredGrid');
+      const projectsGrid = document.getElementById('projectsGrid');
+
+      featuredGrid.innerHTML = PROJECTS
+        .filter(p => p.featured)
+        .map(createProjectCard)
+        .join('');
+
+      const filtered = activeFilter === 'all'
+        ? PROJECTS
+        : PROJECTS.filter(p => p.group === activeFilter);
+
+      projectsGrid.innerHTML = filtered.map(createProjectCard).join('');
+      updateFilterButtons();
+    }
+
+    function filterProjects(group) {
+      activeFilter = group;
+      renderProjects();
+    }
+
+    function updateFilterButtons() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-filter') === activeFilter;
+        if (isSelected) {
+          btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-royal text-white shadow-xs transition';
+        } else {
+          btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
+        }
+      });
+    }
+
+    // SPA View Navigation
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-nav') === viewName;
+        if (isCurrent) {
+          btn.classList.add('bg-white', 'text-royal', 'shadow-2xs');
+          btn.classList.remove('text-slate-600', 'hover:text-slate-900');
+        } else {
+          btn.classList.remove('bg-white', 'text-royal', 'shadow-2xs');
+          btn.classList.add('text-slate-600', 'hover:text-slate-900');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    // Case Study Modal Handlers
+    function openModal(projectId) {
+      const project = PROJECTS.find(p => p.id === projectId);
+      if (!project) return;
+
+      const content = project[currentLang];
+      document.getElementById('modalCategory').textContent = content.category;
+      document.getElementById('modalTitle').textContent = content.title;
+      document.getElementById('modalTags').innerHTML = content.tools
+        .map(tag => `<span class="px-2.5 py-1 rounded-lg bg-canvas border border-slate-200/80 text-xs font-medium text-slate-700">${tag}</span>`)
+        .join('');
+      document.getElementById('modalDetails').textContent = content.details;
+      document.getElementById('modalRole').textContent = content.role;
+
+      const linkWrapper = document.getElementById('modalLinkWrapper');
+      const linkAnchor = document.getElementById('modalLink');
+      const linkText = document.getElementById('modalLinkText');
+
+      if (project.link && content.linkText) {
+        linkAnchor.href = project.link;
+        linkText.textContent = content.linkText;
+        linkWrapper.classList.remove('hidden');
+      } else {
+        linkWrapper.classList.add('hidden');
+      }
+
+      document.getElementById('caseModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('caseModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function closeModalOnBackdrop(event) {
+      if (event.target && event.target.id === 'caseModal') {
+        closeModal();
+      }
+    }
+
+    // Contact Form Submission to vrllx1234@gmail.com via FormSubmit AJAX API + Mailto Fallback
+    const RECIPIENT_EMAIL = 'vrllx1234@gmail.com';
+
+    function setContactFeedback(type, message) {
+      const feedback = document.getElementById('contactFeedback');
+      feedback.classList.remove('hidden');
+
+      if (type === 'success') {
+        feedback.className = 'p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium';
+      } else if (type === 'error') {
+        feedback.className = 'p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-medium';
+      } else {
+        feedback.className = 'p-4 rounded-2xl bg-royalSoft border border-blue-200 text-royal text-sm font-medium';
+      }
+      feedback.textContent = message;
+    }
+
+    function updateMailtoFallback(name, email, message) {
+      const subject = encodeURIComponent(`Portfolio Inquiry from ${name || 'Visitor'}`);
+      const bodyLines = [
+        name ? `Name: ${name}` : '',
+        email ? `Email: ${email}` : '',
+        '',
+        message || ''
+      ].filter(Boolean).join('\n');
+
+      const mailtoLink = document.getElementById('fallbackMailtoBtn');
+      mailtoLink.href = `mailto:${RECIPIENT_EMAIL}?subject=${subject}&body=${encodeURIComponent(bodyLines)}`;
+      document.getElementById('contactFallbackBox').classList.remove('hidden');
+    }
+
+    function copyRecipientEmail() {
+      const copyFeedback = document.getElementById('copyFeedback');
+      const textToCopy = RECIPIENT_EMAIL;
+      let copied = false;
+
+      try {
+        const tempInput = document.createElement('input');
+        tempInput.value = textToCopy;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(tempInput);
+      } catch (_) {
+        copied = false;
+      }
+
+      if (copied) {
+        copyFeedback.textContent = UI_TEXT[currentLang].copiedEmailText;
+        copyFeedback.classList.remove('hidden');
+      }
+    }
+
+    async function handleContactSubmit(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const t = UI_TEXT[currentLang];
+      const submitBtn = document.getElementById('submitContactBtn');
+      const fallbackBox = document.getElementById('contactFallbackBox');
+
+      const name = document.getElementById('contactName').value.trim();
+      const email = document.getElementById('contactEmail').value.trim();
+      const message = document.getElementById('contactMessage').value.trim();
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = t.sendingContactBtn;
+      fallbackBox.classList.add('hidden');
+      setContactFeedback('info', t.contactSending);
+
+      try {
+        // Send JSON payload to FormSubmit AJAX endpoint for vrllx1234@gmail.com
+        const response = await fetch(`https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            message,
+            _subject: `New Portfolio Message from ${name} (${currentLang.toUpperCase()})`,
+            _template: 'table'
+          })
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.success === 'false' || data.success === false) {
+          throw new Error(data.message || 'Submission failed');
+        }
+
+        setContactFeedback('success', t.contactSuccess(name));
+        form.reset();
+      } catch (err) {
+        updateMailtoFallback(name, email, message);
+        setContactFeedback('error', t.contactError);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = UI_TEXT[currentLang].submitContactBtn;
+      }
+    }
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', () => {
+      applyLanguageUI();
+      renderProjects();
+      switchView('home');
+    });
+  </script>
+</body>
+</html>
